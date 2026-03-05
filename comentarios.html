@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Comentarios</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f2f2f2;
+padding:40px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+margin-top:10px;
+padding:10px 15px;
+border:none;
+border-radius:6px;
+background:#007BFF;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.comment{
+border-bottom:1px solid #eee;
+padding:15px 0;
+}
+
+.date{
+font-size:12px;
+color:gray;
+}
+
+.delete{
+background:#ff4d4d;
+margin-top:5px;
+}
+
+.delete:hover{
+background:#cc0000;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Comentarios</h2>
+
+<input id="name" placeholder="Tu nombre">
+
+<textarea id="message" placeholder="Escribe tu comentario"></textarea>
+
+<button onclick="addComment()">Publicar</button>
+
+<div id="commentList"></div>
+
+</div>
+
+<script>
+
+function getComments(){
+return JSON.parse(localStorage.getItem("comments") || "[]");
+}
+
+function saveComments(comments){
+localStorage.setItem("comments", JSON.stringify(comments));
+}
+
+function loadComments(){
+
+const list = document.getElementById("commentList");
+list.innerHTML = "";
+
+const comments = getComments();
+
+comments.forEach((c,index)=>{
+
+const div = document.createElement("div");
+div.className="comment";
+
+div.innerHTML = `
+<strong>${c.name}</strong>
+<div class="date">${c.date}</div>
+<p>${c.text}</p>
+<button class="delete" onclick="deleteComment(${index})">Eliminar</button>
+`;
+
+list.appendChild(div);
+
+});
+
+}
+
+function addComment(){
+
+const name = document.getElementById("name").value.trim();
+const message = document.getElementById("message").value.trim();
+
+if(!name || !message){
+alert("Completa todos los campos");
+return;
+}
+
+const comments = getComments();
+
+comments.unshift({
+name:name,
+text:message,
+date:new Date().toLocaleString()
+});
+
+saveComments(comments);
+
+document.getElementById("name").value="";
+document.getElementById("message").value="";
+
+loadComments();
+
+}
+
+function deleteComment(index){
+
+const comments = getComments();
+
+comments.splice(index,1);
+
+saveComments(comments);
+
+loadComments();
+
+}
+
+window.onload = loadComments;
+
+</script>
+
+</body>
+</html>
